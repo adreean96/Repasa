@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Repasa: tarjetas de inglés</title>
+<meta name="claude:search" content="Tarjetas de memoria gratis para aprender palabras en inglés desde el español. Permite memorizar con repaso, deletrear, escuchar y agregar palabras propias. Tiene forma de ficha de cartulina.">
+<style>
+:root{--fondo:#e7eef6;--ficha:#fff;--tinta:#172a45;--suave:#52647e;--linea:#b9cbe0;--rojo:#c93a4b;--boton:#1f4e8c;--bt:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--fondo:#101a2a;--ficha:#1b2940;--tinta:#eaf1fb;--suave:#a6b6cf;--linea:#35496a;--rojo:#ff8290;--boton:#9cc2f5;--bt:#0f2038;color-scheme:dark}}
+:root[data-theme=dark]{--fondo:#101a2a;--ficha:#1b2940;--tinta:#eaf1fb;--suave:#a6b6cf;--linea:#35496a;--rojo:#ff8290;--boton:#9cc2f5;--bt:#0f2038;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.4 system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:16px}
+h1{margin:0 0 12px;font:700 1.6rem Georgia,serif}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:14px}
+button,input{font:inherit;border-radius:8px;border:1px solid var(--linea);background:var(--ficha);color:var(--tinta);padding:11px 8px}
+nav button{font-size:.85rem;padding:9px 2px}
+button[aria-pressed=true],.principal{background:var(--boton);color:var(--bt);border-color:var(--boton)}
+.ficha{background:var(--ficha) repeating-linear-gradient(transparent 0 35px,var(--linea) 35px 36px);border-radius:6px;border-top:52px solid var(--ficha);box-shadow:0 3px 0 var(--linea);min-height:250px;padding:0 16px 20px;text-align:center;position:relative}
+.ficha::before{content:"";position:absolute;left:0;right:0;top:-3px;height:3px;background:var(--rojo)}
+.grande{font:700 2.1rem/72px Georgia,serif;overflow-wrap:anywhere}
+.ficha p{margin:0;line-height:36px}
+.fila[hidden]{display:none}.fila{display:flex;gap:8px;margin-top:14px}
+.fila>*{flex:1;min-width:0}
+input{width:100%;margin-top:10px}
+#tra{color:var(--suave)}
+small{display:block;color:var(--suave);margin-top:12px}
+ul{list-style:none;padding:0}li{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--linea);padding:6px 0;gap:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Repasa</h1>
+<nav id="nav"></nav>
+<div id="vista"></div>
+</main>
+<script>
+const TR=`Voy a mi casa.
+¿Me puede dar un poco de agua?
+La comida está buena.
+Empiezo a trabajar a las ocho.
+Ella es mi amiga.
+Mi familia es grande.
+Que tengas un buen día.
+Trabajo de noche.
+Buenos días, señor.
+Hoy es lunes.
+Nos vemos mañana.
+Necesito ahorrar dinero.
+¿Qué hora es?
+Su habitación está lista.
+La cocina está limpia.
+Una mesa para dos.
+Tome asiento.
+Cierra la puerta, por favor.
+Aquí tiene su llave.
+La cama es cómoda.
+El barco es grande.
+La tienda está abierta.
+Abre la caja.
+Revisa la lista.
+Por favor, limpia el piso.
+¿Puedes ayudarme?
+Necesito un lapicero.
+Quiero aprender.
+Sé la respuesta.
+¿Hablas español?
+Escúchame.
+Escribe tu nombre.
+Leo todos los días.
+Quiero comprar pan.
+Ellos venden fruta.
+Comemos al mediodía.
+Toma más agua.
+Duermo temprano.
+Abre la ventana.
+Cerramos a las seis.
+Es una ciudad grande.
+Una bolsa pequeña.
+Tengo un trabajo nuevo.
+Este es un libro antiguo.
+La sopa está caliente.
+El agua está fría.
+El inglés puede ser fácil.
+Fue un día difícil.
+Me levanto temprano.
+Perdón, llego tarde.`.split("\n");
+const BASE=`house|casa|I am going to my house.
+water|agua|Can I have some water?
+food|comida|The food is good.
+work|trabajo|I start work at eight.
+friend|amigo|She is my friend.
+family|familia|My family is big.
+day|día|Have a nice day.
+night|noche|I work at night.
+morning|mañana|Good morning, sir.
+today|hoy|Today is Monday.
+tomorrow|mañana (el día siguiente)|See you tomorrow.
+money|dinero|I need to save money.
+time|tiempo, hora|What time is it?
+room|habitación|Your room is ready.
+kitchen|cocina|The kitchen is clean.
+table|mesa|A table for two.
+chair|silla|Take a chair.
+door|puerta|Close the door, please.
+key|llave|Here is your key.
+bed|cama|The bed is comfortable.
+ship|barco|The ship is big.
+store|tienda, almacén|The store is open.
+box|caja|Open the box.
+list|lista|Check the list.
+clean|limpiar, limpio|Please clean the floor.
+help|ayudar|Can you help me?
+need|necesitar|I need a pen.
+want|querer|I want to learn.
+know|saber, conocer|I know the answer.
+speak|hablar|Do you speak Spanish?
+listen|escuchar|Listen to me.
+write|escribir|Write your name.
+read|leer|I read every day.
+buy|comprar|I want to buy bread.
+sell|vender|They sell fruit.
+eat|comer|We eat at noon.
+drink|beber|Drink more water.
+sleep|dormir|I sleep early.
+open|abrir|Open the window.
+close|cerrar|We close at six.
+big|grande|It is a big city.
+small|pequeño|A small bag.
+new|nuevo|I have a new job.
+old|viejo, antiguo|This is an old book.
+hot|caliente|The soup is hot.
+cold|frío|The water is cold.
+easy|fácil|English can be easy.
+hard|difícil, duro|It was a hard day.
+early|temprano|I get up early.
+late|tarde|Sorry, I am late.`.split("\n").map((l,i)=>[...l.split("|"),TR[i]]);
+BASE.unshift(...`be|ser, estar|I want to be a chef.|Quiero ser chef.
+have|tener|I have two brothers.|Tengo dos hermanos.
+do|hacer|I do my homework.|Hago mi tarea.
+say|decir|What did you say?|¿Qué dijiste?
+go|ir|We go to work by bus.|Vamos al trabajo en bus.
+get|conseguir, recibir|I get your message.|Recibo tu mensaje.
+make|hacer, preparar|I make coffee every morning.|Preparo café cada mañana.
+think|pensar, creer|I think you are right.|Creo que tienes razón.
+take|tomar, llevar|Take your bag.|Lleva tu bolsa.
+see|ver|I can see the sea.|Puedo ver el mar.
+get up|levantarse|I get up at six.|Me levanto a las seis.
+wake up|despertarse|I wake up before the alarm.|Me despierto antes de la alarma.
+turn on|encender|Turn on the light.|Enciende la luz.
+turn off|apagar|Turn off the oven.|Apaga el horno.
+look for|buscar|I look for my keys.|Busco mis llaves.
+put on|ponerse|Put on your gloves.|Ponte los guantes.
+take off|quitarse|Take off your shoes.|Quítate los zapatos.
+pick up|recoger|Please pick up the box.|Recoge la caja, por favor.
+come back|volver|Come back tomorrow.|Vuelve mañana.
+find out|averiguar|I need to find out the price.|Necesito averiguar el precio.`.split("\n").map(l=>l.split("|")));
+const leer=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let mias=leer("mias",[]),nivel=leer("nivel",{}),turno=0,modo="Memorizar",actual,ultima,sonando=false,pos=0,reloj;
+const $=id=>document.getElementById(id),vista=$("vista");
+const todas=()=>[...mias,...BASE];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const voz=(t,fin)=>{if(!window.speechSynthesis){fin&&fin();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.85;if(fin)u.onend=fin;speechSynthesis.speak(u)};
+function elegir(){
+ turno++;
+ const l=todas().filter(c=>c[0]!==ultima),vence=c=>nivel[c[0]]?.v??null;
+ const listas=l.filter(c=>vence(c)!==null&&vence(c)<=turno).sort((a,b)=>vence(a)-vence(b));
+ actual=listas[0]||l.find(c=>vence(c)===null)||l.sort((a,b)=>vence(a)-vence(b))[0];
+ ultima=actual[0];
+}
+function calificar(r){
+ const n=nivel[actual[0]]?.n||0,m=r===2?n+1:r===1?n:0;
+ nivel[actual[0]]={n:m,v:turno+(r===2?8*2**Math.min(m,6):r===1?6:3)};
+ guardar("nivel",nivel);elegir();pintar();
+}
+const sabidas=()=>todas().filter(c=>nivel[c[0]]?.n>0).length;
+function pintar(){
+ $("nav").innerHTML=["Memorizar","Deletrear","Escuchar","Mis palabras"].map(m=>`<button aria-pressed="${m===modo}" data-m="${m}">${m}</button>`).join("");
+ const [en,es,ej,tra]=actual;
+ if(modo==="Memorizar"){
+  vista.innerHTML=`<div class="ficha"><div class="grande">${esc(en)}</div><p>${esc(ej||"")}</p><p id="tra" hidden>${esc(tra||"")}</p><div id="resp"><button class="principal" id="ver">Ver significado</button></div></div><div class="fila"><button id="oir">Escuchar</button></div><div class="fila" id="notas"><button data-r="2">La sé</button><button data-r="1">Más o menos</button><button data-r="0">No la sé</button></div><small>Palabras que ya sabes: ${sabidas()} de ${todas().length}</small>`;
+  $("ver").onclick=()=>{$("resp").innerHTML=`<div class="grande">${esc(es)}</div>`;$("tra").hidden=!tra};
+  $("oir").onclick=()=>voz(en+". "+(ej||""));
+  vista.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>calificar(+b.dataset.r));
+ }else if(modo==="Deletrear"){
+  vista.innerHTML=`<div class="ficha"><div class="grande">${esc(es)}</div><p>Escríbela en inglés</p><input id="txt" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Palabra en inglés"><p id="res" role="status"></p></div><div class="fila"><button id="oir">Pista: oír</button><button class="principal" id="ok">Comprobar</button><button id="sig">Siguiente</button></div>`;
+  const revisar=()=>{const bien=$("txt").value.trim().toLowerCase()===en.toLowerCase();$("res").textContent=bien?"Correcto":"Es: "+en;voz(en)};
+  $("ok").onclick=revisar;$("txt").onkeydown=e=>{if(e.key==="Enter")revisar()};
+  $("oir").onclick=()=>voz(en);$("sig").onclick=()=>{elegir();pintar()};
+ }else if(modo==="Escuchar"){
+  const c=todas()[pos%todas().length];
+  vista.innerHTML=`<div class="ficha"><div class="grande">${esc(c[0])}</div><p>${esc(c[2]||"")}</p><div class="grande">${esc(c[1])}</div></div><div class="fila"><button id="ant">Anterior</button><button class="principal" id="play">${sonando?"Pausar":"Reproducir"}</button><button id="sig">Siguiente</button></div>`;
+  const mover=d=>{parar(true);pos=(pos+d+todas().length)%todas().length;pintar();if(sonando)sonar()};
+  $("ant").onclick=()=>mover(-1);$("sig").onclick=()=>mover(1);
+  $("play").onclick=()=>{if(sonando){parar();pintar()}else{sonando=true;pintar();sonar()}};
+ }else{
+  vista.innerHTML=`<input id="a" placeholder="Palabra en inglés" aria-label="Palabra en inglés"><input id="b" placeholder="Significado en español" aria-label="Significado en español"><input id="c" placeholder="Frase de ejemplo (opcional)" aria-label="Frase de ejemplo"><input id="d" placeholder="Traducción de la frase (opcional)" aria-label="Traducción de la frase"><div class="fila"><button class="principal" id="add">Agregar palabra</button></div><small id="av" role="status">Se guardan solo en este navegador.</small><ul>${mias.map((m,i)=>`<li><span>${esc(m[0])}: ${esc(m[1])}</span><button data-i="${i}">Borrar</button></li>`).join("")}</ul>`;
+  $("add").onclick=()=>{const v=["a","b","c","d"].map(i=>$(i).value.trim());if(!v[0]||!v[1]){$("av").textContent="Escribe la palabra y su significado.";return}if(todas().some(c=>c[0].toLowerCase()===v[0].toLowerCase())){$("av").textContent="Esa palabra ya está en tus tarjetas.";return}mias.push(v);guardar("mias",mias);pintar()};
+  vista.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{mias.splice(+b.dataset.i,1);guardar("mias",mias);elegir();pintar()});
+ }
+}
+function sonar(){
+ const c=todas()[pos%todas().length];
+ voz(c[0]+". "+(c[2]||""),()=>{if(!sonando)return;reloj=setTimeout(()=>{pos=(pos+1)%todas().length;pintar();sonar()},2000)});
+}
+function parar(seguir){
+ const antes=sonando;sonando=false;clearTimeout(reloj);window.speechSynthesis&&speechSynthesis.cancel();if(seguir)sonando=antes;
+}
+$("nav").onclick=e=>{const m=e.target.dataset.m;if(!m)return;parar();modo=m;pintar()};
+elegir();pintar();
+</script>
+</body>
+</html>
