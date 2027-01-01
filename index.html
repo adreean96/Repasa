@@ -18,7 +18,6 @@ button,input{font:inherit;border-radius:8px;border:1px solid var(--linea);backgr
 nav button{font-size:.85rem;padding:9px 2px}
 button[aria-pressed=true],.principal{background:var(--boton);color:var(--bt);border-color:var(--boton)}
 .ficha{background:var(--ficha) repeating-linear-gradient(transparent 0 35px,var(--linea) 35px 36px);border-radius:6px;border-top:52px solid var(--ficha);box-shadow:0 3px 0 var(--linea);min-height:250px;padding:0 16px 20px;text-align:center;position:relative}
-.ficha::before{content:"";position:absolute;left:0;right:0;top:-3px;height:3px;background:var(--rojo)}
 .grande{font:700 2.1rem/72px Georgia,serif;overflow-wrap:anywhere}
 .ficha p{margin:0;line-height:36px}
 .fila[hidden]{display:none}.fila{display:flex;gap:8px;margin-top:14px}
@@ -27,13 +26,111 @@ input{width:100%;margin-top:10px}
 #tra{color:var(--suave)}
 small{display:block;color:var(--suave);margin-top:12px}
 ul{list-style:none;padding:0}li{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--linea);padding:6px 0;gap:8px}
+[hidden]{display:none!important}
+#logo{position:fixed;z-index:6;left:50%;top:50%;width:min(92vw,520px);transform:translate(-50%,-50%);border-radius:10px;cursor:pointer;transition:all .6s ease}
+#logo.esquina{left:max(12px,calc(50% - 14rem));top:calc(env(safe-area-inset-top,0px) + 10px);width:130px;transform:none}
+#splash{position:fixed;inset:0;background:#000;z-index:5;transition:opacity .6s}
+#splash.fuera{opacity:0;pointer-events:none}
+#logo.pop{animation:pop .7s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
+@media(prefers-reduced-motion:reduce){#logo,#splash{animation:none!important;transition:none}}
+main{padding-top:100px}
+#idioma,#atras{position:absolute;right:max(16px,calc(50% - 14rem));top:calc(env(safe-area-inset-top,0px) + 24px)}
+.nivel{display:block;width:100%;margin-top:12px;padding:20px;font-weight:700}
+select{font:inherit;width:100%;padding:10px;margin-bottom:10px;border-radius:8px;background:var(--ficha);color:var(--tinta);border:1px solid var(--linea)}
+.t{fill:none;stroke:var(--c,var(--tl,#fff));stroke-width:19;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:trazo .2s ease-out forwards;animation-delay:var(--d)}
+@keyframes trazo{from{opacity:1}to{stroke-dashoffset:0}}
+.t{opacity:0;animation-fill-mode:forwards}
+@keyframes trazo{0%{opacity:1;stroke-dashoffset:1}100%{opacity:1;stroke-dashoffset:0}}
+#block{transform-origin:690px 390px;animation:sale .38s .68s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes sale{from{transform:scale(0) rotate(-35deg);opacity:0}}
+#foco{animation:sube .36s .95s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes sube{from{transform:translate(-110px,190px) scale(.5);transform-origin:857px 180px;opacity:0}}
+.luz{animation:enciende .24s 1.26s both}
+@keyframes enciende{0%{opacity:0}40%{opacity:1}65%{opacity:.35}100%{opacity:1}}
+#logo{background:#000;height:auto}
+@media(prefers-reduced-motion:reduce){#logo *{animation-duration:.01s!important;animation-delay:0s!important}}
+#logo.esquina{--tl:var(--tinta);background:transparent}
+#logo.fin #foco{animation:atrae .5s ease-in forwards}
+@keyframes atrae{to{transform:translate(-190px,170px) scale(.1);transform-origin:857px 180px;opacity:0}}
+#logo.fin #block{animation:traga .4s .3s ease-in forwards}
+@keyframes traga{to{transform:scale(0) rotate(40deg);opacity:0}}
+#marca{position:fixed;z-index:6;left:max(12px,calc(50% - 14rem));top:calc(env(safe-area-inset-top,0px) + 20px);border:0;background:none;padding:4px;font:700 1.6rem Georgia,serif;color:var(--tinta)}
+#marca span{display:inline-block}
+#viento{position:absolute;left:-6px;top:-4px;width:160px;height:50px;pointer-events:none}
+#viento path{fill:none;stroke:var(--suave);stroke-width:1.5;stroke-linecap:round;stroke-dasharray:.45 1.5;stroke-dashoffset:.45;animation:viento .9s ease-in-out forwards}
+#viento path:nth-child(2){animation-delay:.12s}#viento path:nth-child(3){animation-delay:.22s}
+@keyframes viento{to{stroke-dashoffset:-1.05}}
+#marca span.mano{font-family:'Bradley Hand','Segoe Print',cursive}
+.ficha{background-image:repeating-linear-gradient(transparent 0 71px,var(--linea) 71px 72px);min-height:216px;padding-bottom:0}
+.ficha .grande,.ficha p,#resp{display:flex;align-items:center;justify-content:center;min-height:72px;margin:0}
+.ficha .grande{font-size:2rem;line-height:36px}
+.ficha p{line-height:28px}
+.ficha .grande:first-child{margin-top:-52px;min-height:124px}
+button{transition:transform .12s ease-out,filter .12s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button.pulsado:not(:disabled){transform:scale(.92);filter:brightness(1.35);box-shadow:inset 0 2px 6px #0005}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
 </style>
 </head>
 <body>
+<div id="splash"></div>
+<svg id="logo" viewBox="70 40 990 460" role="img" aria-label="Repasa, con un block de notas y una bombilla encendida">
+<defs><radialGradient id="halo"><stop offset=".25" stop-color="#ffe58a" stop-opacity=".75"/><stop offset="1" stop-color="#ffe58a" stop-opacity="0"/></radialGradient></defs>
+<g transform="translate(28 70) rotate(-18 857 160)"><g id="foco">
+<circle class="luz" cx="857" cy="112" r="125" fill="url(#halo)"/>
+<path id="vidrio" d="M857 20C805 20 773 60 775 108C777 150 816 170 820 223H894C898 170 938 150 940 108C942 60 909 20 857 20Z" fill="#55534a" stroke="#ddd" stroke-width="4"/>
+<path class="luz" d="M857 20C805 20 773 60 775 108C777 150 816 170 820 223H894C898 170 938 150 940 108C942 60 909 20 857 20Z" fill="#fff0ae"/>
+<path d="M800 95Q806 52 842 40" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".8"/>
+<rect x="822" y="223" width="70" height="60" rx="8" fill="#bbb"/>
+<path d="M822 240L892 232M822 258L892 250M822 275L892 268" stroke="#666" stroke-width="6"/>
+<path d="M838 283H878L866 300H850Z" fill="#555"/>
+<g class="chispa" fill="none" stroke="#ffe36b" stroke-width="9" stroke-linecap="round"><path d="M857 -8V-34M766 32L746 12M948 32L968 12M748 112H720M966 112H994M762 180L738 194M952 180L976 194"/></g>
+<g class="chispa" fill="#fff"><path d="M748 55l6 16 16 6-16 6-6 16-6-16-16-6 16-6zM972 55l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/></g>
+</g></g>
+<g transform="rotate(10.2 500 350)">
+<g id="block" stroke-linejoin="round" stroke-linecap="round">
+<path d="M652 246L806 206L846 412L674 449Z" fill="#8f872c"/>
+<path d="M640 236L792 196L832 400L660 437Z" fill="#fffbe8" stroke="#d6cf45" stroke-width="7"/>
+<path d="M792 196L832 400" stroke="#d6cf45" stroke-width="20"/>
+<path d="M654 272l142-36M662 308l141-35M669 344l141-34M676 380l141-33M683 414l120-27" stroke="#9cc3e6" stroke-width="3"/>
+<path d="M672 232L708 424" stroke="#e05a6a" stroke-width="3"/>
+<path d="M688 260q10-20 18-4t18-6t18-4t20-8M694 298q10-18 20-2t30-10M714 334q14-20 20-2t36-14M716 372q18-8 30-4t30-10" fill="none" stroke="#2b3550" stroke-width="6"/>
+<path d="M658 232q-6-28 8-26M686 224q-6-28 8-26M714 217q-6-28 8-26M742 210q-6-28 8-26M770 203q-6-28 8-26" fill="none" stroke="#cfd4da" stroke-width="7"/>
+<path d="M832 400L798 408L822 376Z" fill="#e9dfa0"/>
+<path d="M756 204v54l12-12l10 8v-55Z" fill="#e05a6a"/>
+<g transform="rotate(-38 800 385)"><rect x="740" y="376" width="100" height="20" fill="#f4b63f"/><path d="M740 376L712 386L740 396Z" fill="#f1d2a4"/><path d="M712 386l10-4v8z" fill="#333"/><rect x="840" y="376" width="18" height="20" rx="4" fill="#ef8a94"/></g>
+</g>
+<defs><g id="letras">
+<path class="t" pathLength="1" style="--d:0s" d="M78 345C78 265 205 212 230 255C245 295 190 345 138 374"/>
+<path class="t" pathLength="1" style="--d:.07s" d="M135 322L148 495"/>
+<path class="t" pathLength="1" style="--d:.14s" d="M170 366C200 400 220 485 256 466"/>
+<path class="t" pathLength="1" style="--d:.2s" d="M352 345L292 360L298 440L362 418M296 398L340 390"/>
+<path class="t" pathLength="1" style="--d:.27s" d="M392 345L408 440M390 350C455 310 482 378 402 390"/>
+<path class="t" pathLength="1" style="--d:.34s" d="M478 405L514 333L537 398M493 378L527 371"/>
+<path class="t" pathLength="1" style="--d:.41s" d="M614 338C590 320 552 340 580 359C630 376 610 402 560 390"/>
+<path class="t" pathLength="1" style="--d:.48s" d="M622 392L656 318L696 383M638 362L678 352"/>
+<path class="t" pathLength="1" style="--d:.56s;stroke-width:10" d="M250 490L690 410"/>
+<path class="t" pathLength="1" style="--d:.62s;stroke-width:10" d="M135 540L655 447"/>
+</g></defs>
+<use href="#letras" transform="translate(6 7)" style="--c:#6f7480"/>
+<use href="#letras"/>
+</g>
+
+</svg>
+<button id="marca" hidden>Repasa</button>
 <main>
-<h1>Repasa</h1>
+<button id="atras" hidden>← Atrás</button>
+<section id="inicio"><button class="principal" id="idioma">Inglés</button><p>Elige el idioma que quieres aprender.</p></section>
+<section id="niveles" hidden><h2>Elige tu nivel</h2>
+<button class="nivel principal" id="n1">Iniciado</button>
+<button class="nivel principal" id="n2">Intermedio</button>
+<button class="nivel principal" id="n3">Increíble</button>
+<button class="nivel" id="n4">🎲 Ruleta</button></section>
+<section id="estudio" hidden>
+<select id="tema" aria-label="Tema"><option value="todos">Todos los temas</option><option value="saludos">Saludos y presentaciones</option><option value="primeras">Primeras palabras</option><option value="verbos">Verbos</option><option value="phrasal">Phrasal verbs</option></select>
 <nav id="nav"></nav>
 <div id="vista"></div>
+</section>
 </main>
 <script>
 const TR=`Voy a mi casa.
@@ -156,11 +253,146 @@ take off|quitarse|Take off your shoes.|Quítate los zapatos.
 pick up|recoger|Please pick up the box.|Recoge la caja, por favor.
 come back|volver|Come back tomorrow.|Vuelve mañana.
 find out|averiguar|I need to find out the price.|Necesito averiguar el precio.`.split("\n").map(l=>l.split("|")));
+const SAL=`hello|hola|Hello, how are you?|Hola, ¿cómo estás?
+hi|hola (informal)|Hi, Ana!|¡Hola, Ana!
+goodbye|adiós|Goodbye, see you soon.|Adiós, nos vemos pronto.
+bye|chao|Bye, take care.|Chao, cuídate.
+please|por favor|One coffee, please.|Un café, por favor.
+thank you|gracias|Thank you very much.|Muchas gracias.
+thanks|gracias (informal)|Thanks for your help.|Gracias por tu ayuda.
+you're welcome|de nada|Thanks! You're welcome.|¡Gracias! De nada.
+sorry|lo siento|Sorry, my mistake.|Lo siento, fue mi error.
+excuse me|disculpe|Excuse me, where is the bank?|Disculpe, ¿dónde está el banco?
+yes|sí|Yes, I am.|Sí, lo soy.
+no|no|No, thank you.|No, gracias.
+good afternoon|buenas tardes|Good afternoon, madam.|Buenas tardes, señora.
+good evening|buenas noches (al llegar)|Good evening, everyone.|Buenas noches a todos.
+good night|buenas noches (al despedirse)|Good night, sleep well.|Buenas noches, que duermas bien.
+welcome|bienvenido|Welcome to Iquitos.|Bienvenido a Iquitos.
+name|nombre|My name is Leo.|Me llamo Leo.
+surname|apellido|What is your surname?|¿Cuál es tu apellido?
+age|edad|What is your age?|¿Cuál es tu edad?
+country|país|Peru is my country.|Perú es mi país.
+city|ciudad|I love my city.|Amo mi ciudad.
+address|dirección|This is my address.|Esta es mi dirección.
+phone number|número de teléfono|What is your phone number?|¿Cuál es tu número de teléfono?
+email|correo|Send me an email.|Envíame un correo.
+I|yo|I am a student.|Soy estudiante.
+you|tú, usted|You are very kind.|Eres muy amable.
+he|él|He is my brother.|Él es mi hermano.
+she|ella|She is a nurse.|Ella es enfermera.
+we|nosotros|We are from Peru.|Somos de Perú.
+they|ellos|They are at home.|Ellos están en casa.
+my|mi|This is my bag.|Esta es mi bolsa.
+your|tu, su|Is this your pen?|¿Este es tu lapicero?
+this|este, esto|This is easy.|Esto es fácil.
+that|ese, eso|What is that?|¿Qué es eso?
+what|qué|What do you need?|¿Qué necesitas?
+who|quién|Who is he?|¿Quién es él?
+where|dónde|Where do you live?|¿Dónde vives?
+when|cuándo|When is the class?|¿Cuándo es la clase?
+why|por qué|Why are you sad?|¿Por qué estás triste?
+how|cómo|How is your mother?|¿Cómo está tu mamá?
+how much|cuánto|How much is it?|¿Cuánto cuesta?
+how old|qué edad|How old are you?|¿Cuántos años tienes?
+nice to meet you|mucho gusto|Hello, nice to meet you.|Hola, mucho gusto.
+see you later|hasta luego|I have to go, see you later.|Me tengo que ir, hasta luego.
+how are you|cómo estás|Hi Tom, how are you?|Hola Tom, ¿cómo estás?
+I'm fine|estoy bien|I'm fine, thanks.|Estoy bien, gracias.
+I don't understand|no entiendo|Sorry, I don't understand.|Perdón, no entiendo.
+can you repeat|puede repetir|Can you repeat, please?|¿Puede repetir, por favor?
+slowly|despacio|Speak slowly, please.|Hable despacio, por favor.
+again|otra vez|Say it again.|Dilo otra vez.`.split("\n").map(l=>l.split("|"));
+const TEMAS={saludos:SAL,verbos:BASE.slice(0,10),phrasal:BASE.slice(10,20),primeras:BASE.slice(20)};
+BASE.unshift(...SAL);
+const INT={trabajo:`schedule|horario|My schedule changes every week.|Mi horario cambia cada semana.
+shift|turno|I work the night shift.|Trabajo en el turno de noche.
+salary|sueldo|The salary is paid monthly.|El sueldo se paga cada mes.
+skill|habilidad|Cooking is a useful skill.|Cocinar es una habilidad útil.
+employee|empleado|She is a new employee.|Ella es una empleada nueva.
+manager|gerente, jefe|Ask the manager.|Pregúntale al jefe.
+interview|entrevista|I have an interview on Friday.|Tengo una entrevista el viernes.
+resume|currículum|I sent my resume yesterday.|Envié mi currículum ayer.
+hire|contratar|They want to hire more people.|Quieren contratar más gente.
+training|capacitación|The training lasts two days.|La capacitación dura dos días.
+deadline|fecha límite|The deadline is tomorrow.|La fecha límite es mañana.
+meeting|reunión|The meeting starts at nine.|La reunión empieza a las nueve.
+supplies|suministros|We need cleaning supplies.|Necesitamos artículos de limpieza.
+delivery|entrega|The delivery arrived late.|La entrega llegó tarde.
+improve|mejorar|I want to improve my English.|Quiero mejorar mi inglés.
+achieve|lograr|You can achieve your goals.|Puedes lograr tus metas.
+provide|proporcionar|We provide uniforms.|Proporcionamos uniformes.
+require|requerir|This job requires experience.|Este trabajo requiere experiencia.
+apply|postular|I will apply for the job.|Postularé al puesto.
+available|disponible|I am available on weekends.|Estoy disponible los fines de semana.`.split("\n").map(l=>l.split("|")),viajes:`journey|trayecto|The journey was long.|El trayecto fue largo.
+flight|vuelo|My flight was delayed.|Mi vuelo se retrasó.
+luggage|equipaje|I lost my luggage.|Perdí mi equipaje.
+boarding pass|tarjeta de embarque|Show your boarding pass.|Muestre su tarjeta de embarque.
+customs|aduana|We went through customs.|Pasamos por la aduana.
+booking|reserva|I have a booking for two.|Tengo una reserva para dos.
+abroad|en el extranjero|I have worked abroad.|He trabajado en el extranjero.
+crew|tripulación|The crew is very friendly.|La tripulación es muy amable.
+departure|salida|The departure is at six.|La salida es a las seis.
+arrival|llegada|What is the arrival time?|¿Cuál es la hora de llegada?
+currency|moneda|Which currency do you use?|¿Qué moneda usan?
+receipt|recibo|Keep your receipt.|Guarda tu recibo.
+refund|reembolso|I would like a refund.|Quisiera un reembolso.
+delay|retraso|Sorry for the delay.|Disculpe el retraso.
+safety|seguridad|Safety comes first.|La seguridad es lo primero.
+avoid|evitar|Avoid the rush hour.|Evita la hora punta.
+recommend|recomendar|Can you recommend a place?|¿Puede recomendar un lugar?`.split("\n").map(l=>l.split("|")),expresiones:`as soon as possible|lo antes posible|Call me as soon as possible.|Llámame lo antes posible.
+I'm looking forward to it|lo espero con ganas|The trip? I'm looking forward to it.|¿El viaje? Lo espero con ganas.
+it depends|depende|Maybe. It depends.|Quizás. Depende.
+in my opinion|en mi opinión|In my opinion, it's fair.|En mi opinión, es justo.
+by the way|por cierto|By the way, where is Ana?|Por cierto, ¿dónde está Ana?
+I'd rather|prefiero|I'd rather walk.|Prefiero caminar.
+never mind|no importa|Never mind, I found it.|No importa, lo encontré.
+it's up to you|tú decides|We can go now. It's up to you.|Podemos irnos ya. Tú decides.
+keep in touch|seguir en contacto|Let's keep in touch.|Sigamos en contacto.
+on time|a tiempo|The bus is on time.|El bus llega a tiempo.
+run out of|quedarse sin|We run out of soap often.|A menudo nos quedamos sin jabón.
+deal with|encargarse de|I deal with customers.|Me encargo de los clientes.
+figure out|resolver, entender|We need to figure out a plan.|Necesitamos idear un plan.`.split("\n").map(l=>l.split("|"))};
+const ADV={negocios:`agenda|orden del día|Let's review the agenda.|Revisemos el orden del día.
+stakeholder|parte interesada|We informed every stakeholder.|Informamos a todas las partes interesadas.
+leverage|aprovechar|We can leverage our experience.|Podemos aprovechar nuestra experiencia.
+feasible|viable|Is the plan feasible?|¿Es viable el plan?
+bottleneck|cuello de botella|Storage is our bottleneck.|El almacenamiento es nuestro cuello de botella.
+outcome|resultado|The outcome was positive.|El resultado fue positivo.
+compromise|acuerdo intermedio|We reached a compromise.|Llegamos a un acuerdo intermedio.
+streamline|agilizar|We need to streamline the process.|Necesitamos agilizar el proceso.
+accountable|responsable|Each leader is accountable.|Cada líder es responsable.
+thorough|minucioso|She did a thorough check.|Hizo una revisión minuciosa.
+undermine|debilitar|Delays undermine trust.|Los retrasos debilitan la confianza.
+meticulous|meticuloso|He keeps meticulous records.|Lleva registros meticulosos.
+shortage|escasez|There is a staff shortage.|Hay escasez de personal.
+assess|evaluar|We must assess the risks.|Debemos evaluar los riesgos.
+forecast|pronóstico|The sales forecast looks good.|El pronóstico de ventas se ve bien.`.split("\n").map(l=>l.split("|")),correos:`I hope this email finds you well|espero que se encuentre bien|Dear Ms. Lee, I hope this email finds you well.|Estimada Sra. Lee, espero que se encuentre bien.
+please find attached|adjunto encontrará|Please find attached my resume.|Adjunto encontrará mi currículum.
+I'm writing to inquire about|escribo para consultar sobre|I'm writing to inquire about the position.|Escribo para consultar sobre el puesto.
+could you clarify|podría aclarar|Could you clarify the deadline?|¿Podría aclarar la fecha límite?
+at your earliest convenience|tan pronto como le sea posible|Reply at your earliest convenience.|Responda tan pronto como le sea posible.
+just to follow up|para hacer seguimiento|Just to follow up on my request.|Para hacer seguimiento a mi solicitud.
+I'd appreciate it if|agradecería que|I'd appreciate it if you replied today.|Agradecería que respondiera hoy.
+with regard to|con respecto a|With regard to your question, yes.|Con respecto a su pregunta, sí.
+looking forward to hearing from you|quedo a la espera de su respuesta|Thank you. Looking forward to hearing from you.|Gracias. Quedo a la espera de su respuesta.
+kind regards|saludos cordiales|Kind regards, Ana.|Saludos cordiales, Ana.`.split("\n").map(l=>l.split("|")),conversacion:`that makes sense|tiene sentido|Oh, that makes sense.|Ah, tiene sentido.
+fair enough|me parece justo|Fair enough, let's try it.|Me parece justo, probemos.
+to be on the same page|estar de acuerdo|Are we on the same page?|¿Estamos de acuerdo?
+to touch base|ponerse en contacto|Let's touch base on Monday.|Hablemos el lunes.
+to think outside the box|pensar de forma creativa|We need to think outside the box.|Necesitamos pensar de forma creativa.
+to bite the bullet|armarse de valor|I bit the bullet and quit.|Me armé de valor y renuncié.
+to spill the beans|revelar un secreto|Who spilled the beans?|¿Quién contó el secreto?
+no-brainer|decisión obvia|It's a no-brainer.|Ni hay que pensarlo.
+to take something for granted|dar algo por sentado|Don't take your health for granted.|No des por sentada tu salud.
+to split hairs|fijarse en minucias|Let's not split hairs.|No nos fijemos en minucias.`.split("\n").map(l=>l.split("|"))};
+let tema="todos",inter=null;
 const leer=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let mias=leer("mias",[]),nivel=leer("nivel",{}),turno=0,modo="Memorizar",actual,ultima,sonando=false,pos=0,reloj;
 const $=id=>document.getElementById(id),vista=$("vista");
-const todas=()=>[...mias,...BASE];
+const completas=()=>[...mias,...BASE];
+const todas=()=>inter?inter[tema]||[...mias,...Object.values(inter).flat()]:TEMAS[tema]||completas();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const voz=(t,fin)=>{if(!window.speechSynthesis){fin&&fin();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.85;if(fin)u.onend=fin;speechSynthesis.speak(u)};
 function elegir(){
@@ -168,6 +400,7 @@ function elegir(){
  const l=todas().filter(c=>c[0]!==ultima),vence=c=>nivel[c[0]]?.v??null;
  const listas=l.filter(c=>vence(c)!==null&&vence(c)<=turno).sort((a,b)=>vence(a)-vence(b));
  actual=listas[0]||l.find(c=>vence(c)===null)||l.sort((a,b)=>vence(a)-vence(b))[0];
+ if(inter&&inter.azar)actual=l[Math.random()*l.length|0];
  ultima=actual[0];
 }
 function calificar(r){
@@ -183,21 +416,21 @@ function pintar(){
   vista.innerHTML=`<div class="ficha"><div class="grande">${esc(en)}</div><p>${esc(ej||"")}</p><p id="tra" hidden>${esc(tra||"")}</p><div id="resp"><button class="principal" id="ver">Ver significado</button></div></div><div class="fila"><button id="oir">Escuchar</button></div><div class="fila" id="notas"><button data-r="2">La sé</button><button data-r="1">Más o menos</button><button data-r="0">No la sé</button></div><small>Palabras que ya sabes: ${sabidas()} de ${todas().length}</small>`;
   $("ver").onclick=()=>{$("resp").innerHTML=`<div class="grande">${esc(es)}</div>`;$("tra").hidden=!tra};
   $("oir").onclick=()=>voz(en+". "+(ej||""));
-  vista.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>calificar(+b.dataset.r));
+  vista.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>setTimeout(calificar,140,+b.dataset.r));
  }else if(modo==="Deletrear"){
   vista.innerHTML=`<div class="ficha"><div class="grande">${esc(es)}</div><p>Escríbela en inglés</p><input id="txt" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Palabra en inglés"><p id="res" role="status"></p></div><div class="fila"><button id="oir">Pista: oír</button><button class="principal" id="ok">Comprobar</button><button id="sig">Siguiente</button></div>`;
   const revisar=()=>{const bien=$("txt").value.trim().toLowerCase()===en.toLowerCase();$("res").textContent=bien?"Correcto":"Es: "+en;voz(en)};
   $("ok").onclick=revisar;$("txt").onkeydown=e=>{if(e.key==="Enter")revisar()};
-  $("oir").onclick=()=>voz(en);$("sig").onclick=()=>{elegir();pintar()};
+  $("oir").onclick=()=>voz(en);$("sig").onclick=()=>setTimeout(()=>{elegir();pintar()},140);
  }else if(modo==="Escuchar"){
   const c=todas()[pos%todas().length];
   vista.innerHTML=`<div class="ficha"><div class="grande">${esc(c[0])}</div><p>${esc(c[2]||"")}</p><div class="grande">${esc(c[1])}</div></div><div class="fila"><button id="ant">Anterior</button><button class="principal" id="play">${sonando?"Pausar":"Reproducir"}</button><button id="sig">Siguiente</button></div>`;
   const mover=d=>{parar(true);pos=(pos+d+todas().length)%todas().length;pintar();if(sonando)sonar()};
-  $("ant").onclick=()=>mover(-1);$("sig").onclick=()=>mover(1);
+  $("ant").onclick=()=>setTimeout(mover,140,-1);$("sig").onclick=()=>setTimeout(mover,140,1);
   $("play").onclick=()=>{if(sonando){parar();pintar()}else{sonando=true;pintar();sonar()}};
  }else{
   vista.innerHTML=`<input id="a" placeholder="Palabra en inglés" aria-label="Palabra en inglés"><input id="b" placeholder="Significado en español" aria-label="Significado en español"><input id="c" placeholder="Frase de ejemplo (opcional)" aria-label="Frase de ejemplo"><input id="d" placeholder="Traducción de la frase (opcional)" aria-label="Traducción de la frase"><div class="fila"><button class="principal" id="add">Agregar palabra</button></div><small id="av" role="status">Se guardan solo en este navegador.</small><ul>${mias.map((m,i)=>`<li><span>${esc(m[0])}: ${esc(m[1])}</span><button data-i="${i}">Borrar</button></li>`).join("")}</ul>`;
-  $("add").onclick=()=>{const v=["a","b","c","d"].map(i=>$(i).value.trim());if(!v[0]||!v[1]){$("av").textContent="Escribe la palabra y su significado.";return}if(todas().some(c=>c[0].toLowerCase()===v[0].toLowerCase())){$("av").textContent="Esa palabra ya está en tus tarjetas.";return}mias.push(v);guardar("mias",mias);pintar()};
+  $("add").onclick=()=>{const v=["a","b","c","d"].map(i=>$(i).value.trim());if(!v[0]||!v[1]){$("av").textContent="Escribe la palabra y su significado.";return}if(completas().some(c=>c[0].toLowerCase()===v[0].toLowerCase())){$("av").textContent="Esa palabra ya está en tus tarjetas.";return}mias.push(v);guardar("mias",mias);pintar()};
   vista.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{mias.splice(+b.dataset.i,1);guardar("mias",mias);elegir();pintar()});
  }
 }
@@ -208,7 +441,38 @@ function sonar(){
 function parar(seguir){
  const antes=sonando;sonando=false;clearTimeout(reloj);window.speechSynthesis&&speechSynthesis.cancel();if(seguir)sonando=antes;
 }
-$("nav").onclick=e=>{const m=e.target.dataset.m;if(!m)return;parar();modo=m;pintar()};
+$("nav").onclick=e=>{const m=e.target.dataset.m;if(!m)return;setTimeout(()=>{parar();modo=m;pintar()},140)};
+const ver=id=>setTimeout(cambiar,140,id),cambiar=id=>{["inicio","niveles","estudio"].forEach(x=>$(x).hidden=x!==id);$("atras").hidden=id==="inicio";scrollTo(0,0)};
+$("atras").onclick=()=>{const enEstudio=!$("estudio").hidden;parar();if(modo==="Escuchar")pintar();ver(enEstudio?"niveles":"inicio")};
+$("idioma").onclick=()=>ver("niveles");
+const temasA=$("tema").innerHTML;
+const entrar=i=>{parar();inter=i;tema="todos";pos=0;$("tema").innerHTML=i?'<option value="todos">Todos los temas</option>'+Object.keys(i).map(k=>`<option value="${k}">${k[0].toUpperCase()+k.slice(1).replace("ion","ión")}</option>`).join(""):temasA;elegir();pintar();ver("estudio")};
+$("n1").onclick=()=>entrar(null);
+$("n3").onclick=()=>entrar(ADV);
+const revolver=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+$("n4").onclick=()=>entrar(Object.defineProperty({iniciado:revolver(BASE),intermedio:revolver(Object.values(INT).flat()),"increíble":revolver(Object.values(ADV).flat())},"azar",{value:true}));
+$("n2").onclick=()=>entrar(INT);
+$("logo").onclick=()=>{parar();if(modo==="Escuchar")pintar();ver("inicio")};
+$("tema").onchange=e=>{parar();tema=e.target.value;pos=0;elegir();pintar()};
+setTimeout(()=>{$("logo").classList.add("esquina");$("splash").classList.add("fuera")},1700);
+setTimeout(()=>$("logo").classList.add("fin"),2400);
+function girarLetras(){
+ const m=$("marca"),quieto=matchMedia("(prefers-reduced-motion:reduce)").matches,dur=quieto?1:550;
+ m.setAttribute("aria-label","Repasa");
+ m.innerHTML=[..."REPASA"].map(l=>`<span class="mano" aria-hidden="true">${l}</span>`).join("");
+ const letras=[...m.children],inicio=performance.now();
+ if(!quieto)m.insertAdjacentHTML("beforeend",'<svg id="viento" viewBox="0 0 160 50" aria-hidden="true"><path pathLength="1" d="M2 12H96q16 0 12-9"/><path pathLength="1" d="M20 27H140q18 0 14 10"/><path pathLength="1" d="M6 42H80"/></svg>');
+ $("logo").style.display="none";m.hidden=false;
+ const paso=ahora=>{let falta=false;letras.forEach((el,i)=>{
+  const t=Math.min(1,Math.max(0,(ahora-inicio-i*(quieto?0:30))/dur)),angulo=720*(1-(1-t)**2.2);
+  if(angulo>=450&&el.className){el.className="";el.textContent="Repasa"[i]}
+  el.style.transform=`perspective(300px) rotateY(${angulo}deg)`;if(t<1)falta=true});
+  if(falta)requestAnimationFrame(paso)};
+ requestAnimationFrame(paso);
+}
+setTimeout(girarLetras,3100);
+$("marca").onclick=()=>$("logo").onclick();
+document.addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;b.classList.add("pulsado");setTimeout(()=>b.classList.remove("pulsado"),160)});
 elegir();pintar();
 </script>
 </body>
